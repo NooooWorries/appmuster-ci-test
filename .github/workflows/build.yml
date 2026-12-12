@@ -1,0 +1,59 @@
+name: Build
+run-name: ${{ inputs.app }} ${{ inputs.version }} (${{ inputs.release_id }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: App key
+        required: true
+      platform:
+        description: Platform
+        type: choice
+        options: [ios, android]
+        required: true
+      version:
+        description: Version
+        required: true
+      build_number:
+        description: Build number
+        type: number
+        required: true
+      release_id:
+        description: Release ID
+        required: false
+      commit:
+        description: Commit
+        required: false
+      fail:
+        description: Fail at Archive
+        type: boolean
+        default: false
+
+# One group per app and platform: runs of other apps never wait for or cancel each other.
+concurrency:
+  group: build-${{ inputs.app }}-${{ inputs.platform }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      # The name shows how the inputs arrived: 42 is a number and "42" text, true a boolean and "true" text.
+      - name: Inputs build_number=${{ toJSON(inputs.build_number) }} fail=${{ toJSON(inputs.fail) }}
+        env:
+          INPUTS: ${{ toJSON(inputs) }}
+        run: echo "$INPUTS"
+      - name: Build
+        run: sleep $((90 + RANDOM % 61))
+      - name: Archive
+        env:
+          FAIL: ${{ inputs.fail }}
+        run: |
+          if [ "$FAIL" = "true" ]; then
+            echo "Failing at Archive, as the dispatch asked."
+            exit 1
+          fi
+          echo "Archived."
