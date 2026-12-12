@@ -1,0 +1,2 @@
+Made by pnpm github:test-repo from App Muster's examples/github-actions-test.
+pnpm github:test-repo and pnpm test:github-live only use a repository that has this file.
